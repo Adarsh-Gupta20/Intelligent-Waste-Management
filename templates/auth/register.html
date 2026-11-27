@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Register | Intelligent Waste Management System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-6">
+    <div class="eco-card p-4">
+      <div class="text-center mb-4">
+        <h3 class="fw-bold text-eco mb-1"><i class="bi bi-person-plus me-2"></i>Citizen Registration</h3>
+        <p class="text-muted small mb-0">Create a citizen account to submit waste collection requests and report overflowing bins</p>
+      </div>
+
+      <form method="POST" novalidate>
+        {{ form.hidden_tag() }}
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            {{ form.full_name.label(class="form-label fw-semibold") }}
+            {{ form.full_name(class="form-control" + (" is-invalid" if form.full_name.errors else ""), placeholder="Full name") }}
+            {% for error in form.full_name.errors %}
+              <div class="invalid-feedback">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="col-md-6">
+            {{ form.phone.label(class="form-label fw-semibold") }}
+            {{ form.phone(class="form-control" + (" is-invalid" if form.phone.errors else ""), placeholder="10-digit phone number") }}
+            {% for error in form.phone.errors %}
+              <div class="invalid-feedback">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="col-12">
+            {{ form.email.label(class="form-label fw-semibold") }}
+            {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else ""), placeholder="citizen@example.com") }}
+            {% for error in form.email.errors %}
+              <div class="invalid-feedback">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="col-12">
+            {{ form.address.label(class="form-label fw-semibold") }}
+            {{ form.address(class="form-control" + (" is-invalid" if form.address.errors else ""), rows=2, placeholder="Street, landmark, locality") }}
+            {% for error in form.address.errors %}
+              <div class="invalid-feedback">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="col-md-6">
+            {{ form.password.label(class="form-label fw-semibold") }}
+            {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else ""), placeholder="Min 6 characters") }}
+            {% for error in form.password.errors %}
+              <div class="invalid-feedback">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="col-md-6">
+            {{ form.confirm_password.label(class="form-label fw-semibold") }}
+            {{ form.confirm_password(class="form-control" + (" is-invalid" if form.confirm_password.errors else ""), placeholder="Repeat password") }}
+            {% for error in form.confirm_password.errors %}
+              <div class="invalid-feedback">{{ error }}</div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="d-grid mt-4">
+          {{ form.submit(class="btn btn-eco fw-semibold py-2") }}
+        </div>
+      </form>
+
+      <hr class="my-4">
+      <p class="text-center small mb-0">
+        Already registered? <a href="{{ url_for('auth.login') }}" class="text-eco fw-semibold">Login here</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

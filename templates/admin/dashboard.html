@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard | Intelligent Waste Management System{% endblock %}
+
+{% block content %}
+<div class="dashboard-shell">
+  {% include "admin/_sidebar.html" %}
+
+  <div class="dashboard-content">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+      <div>
+        <h3 class="fw-bold mb-1">Administrator Dashboard</h3>
+        <p class="text-muted mb-0">Monitor dustbins, manage prioritized requests, and review operational analytics.</p>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('admin.manage_dustbins') }}" class="btn btn-eco">
+          <i class="bi bi-trash3 me-1"></i>Manage Dustbins
+        </a>
+        <a href="{{ url_for('admin.export_reports_csv') }}" class="btn btn-outline-success">
+          <i class="bi bi-download me-1"></i>Export CSV
+        </a>
+      </div>
+    </div>
+
+    {% if critical_dustbins %}
+      <div class="alert alert-danger border-danger d-flex flex-column gap-2 mb-4" role="alert">
+        <div class="fw-bold">
+          <i class="bi bi-exclamation-octagon-fill me-2"></i>
+          Critical Dustbin Alert: {{ critical_dustbins|length }} dustbin(s) at &ge; 95% capacity!
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          {% for bin in critical_dustbins %}
+            <div class="bg-white text-dark border rounded px-3 py-2 d-flex align-items-center gap-2">
+              <span class="fw-bold text-danger">{{ bin.bin_code }}</span>
+              <span class="small">{{ bin.area }} ({{ bin.fill_level }}%)</span>
+              {% if bin.has_active_request() %}
+                <span class="badge bg-secondary">Task Active</span>
+              {% else %}
+                <form method="POST" action="{{ url_for('admin.create_dustbin_task', dustbin_id=bin.id) }}" class="d-inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-sm btn-danger">Create Task</button>
+                </form>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-4 col-xl-3">
+        <div class="stat-card">
+          <div class="stat-label">Registered Citizens</div>
+          <div class="stat-value text-eco">{{ stats.total_citizens }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-xl-3">
+        <div class="stat-card">
+          <div class="stat-label">Collection Workers</div>
+          <div class="stat-value text-eco">{{ stats.total_workers }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-xl-3">
+        <div class="stat-card stat-info">
+          <div class="stat-label">Registered Dustbins</div>
+          <div class="stat-value text-primary">{{ stats.total_dustbins }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-xl-3">
+        <div class="stat-card stat-critical">
+          <div class="stat-label">Critical Dustbins (&ge;95%)</div>
+          <div class="stat-value text-danger">{{ stats.critical_dustbins }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-xl-4">
+        <div class="stat-card stat-warning">
+          <div class="stat-label">Pending Requests</div>
+          <div class="stat-value text-warning">{{ stats.pending_requests }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-xl-4">
+        <div class="stat-card stat-info">
+          <div class="stat-label">Assigned / Active Requests</div>
+          <div class="stat-value text-primary">{{ stats.assigned_requests + stats.in_progress_requests }}</div>
+          <small class="text-muted">{{ stats.assigned_requests }} Assigned &bull; {{ stats.in_progress_requests }} In Progress</small>
+        </div>
+      </div>
+      <div class="col-12 col-md-4 col-xl-4">
+        <div class="stat-card">
+          <div class="stat-label">Completed Requests</div>
+          <div class="stat-value text-success">{{ stats.completed_requests }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="eco-card p-3 mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0"><i class="bi bi-sort-down me-2 text-eco"></i>Priority Collection Queue (Highest Priority &amp; Oldest First)</h6>
+        <a href="{{ url_for('admin.manage_requests') }}" class="btn btn-sm btn-outline-success">View All Requests</a>
+      </div>
+
+      {% if active_queue %}
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Source</th>
+                <th>Area &amp; Location</th>
+                <th>Waste Type</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Worker Assignment</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for req in active_queue %}
+                <tr>
+                  <td class="fw-semibold">#{{ req.id }}</td>
+                  <td><span class="badge bg-light text-dark border">{{ req.request_type_label }}</span></td>
+                  <td>
+                    <div class="fw-semibold">{{ req.area }}</div>
+                    <small class="text-muted">{{ req.address }}</small>
+                  </td>
+                  <td>{{ req.waste_type }}</td>
+                  <td><span class="badge bg-{{ get_priority_badge(req.priority) }}">{{ req.priority }}</span></td>
+                  <td><span class="badge bg-{{ get_status_badge(req.status) }}">{{ req.status }}</span></td>
+                  <td>
+                    {% if req.status == 'Pending' %}
+                      {% if active_workers %}
+                        <form method="POST" action="{{ url_for('admin.assign_request', request_id=req.id) }}" class="d-flex gap-1">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                          <select name="worker_id" class="form-select form-select-sm" required>
+                            <option value="">Select worker...</option>
+                            {% for w in active_workers %}
+                              <option value="{{ w.id }}">{{ w.full_name }}</option>
+                            {% endfor %}
+                          </select>
+                          <button type="submit" class="btn btn-sm btn-eco">Assign</button>
+                        </form>
+                      {% else %}
+                        <span class="text-muted small">No active workers</span>
+                      {% endif %}
+                    {% else %}
+                      <span class="small fw-semibold">{{ req.task.worker.full_name if req.task and req.task.worker else '-' }}</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state">No active requests in the queue right now.</div>
+      {% endif %}
+    </div>
+
+    {% include "admin/_charts_grid.html" %}
+  </div>
+</div>
+{% endblock %}

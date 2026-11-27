@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Report Overflowing Dustbin | Intelligent Waste Management System{% endblock %}
+
+{% block content %}
+<div class="dashboard-shell">
+  {% include "citizen/_sidebar.html" %}
+
+  <div class="dashboard-content">
+    <div class="eco-card p-4">
+      <h4 class="fw-bold text-danger mb-1"><i class="bi bi-exclamation-triangle me-2"></i>Report Overflowing Public Dustbin</h4>
+      <p class="text-muted small mb-4">Select a registered public dustbin to notify administrators. Duplicate active requests for the same bin are automatically prevented.</p>
+
+      {% if dustbins %}
+        <form method="POST" novalidate>
+          {{ form.hidden_tag() }}
+          <div class="mb-3">
+            {{ form.dustbin_id.label(class="form-label fw-semibold") }}
+            {{ form.dustbin_id(class="form-select" + (" is-invalid" if form.dustbin_id.errors else "")) }}
+            {% for error in form.dustbin_id.errors %}
+              <div class="invalid-feedback">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="mb-3">
+            {{ form.description.label(class="form-label fw-semibold") }}
+            {{ form.description(class="form-control" + (" is-invalid" if form.description.errors else ""), rows=3, placeholder="Describe the overflow situation around the public dustbin") }}
+            {% for error in form.description.errors %}
+              <div class="invalid-feedback">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="d-flex gap-2">
+            {{ form.submit(class="btn btn-danger px-4 fw-semibold") }}
+            <a href="{{ url_for('citizen.dashboard') }}" class="btn btn-outline-secondary">Back</a>
+          </div>
+        </form>
+      {% else %}
+        <div class="empty-state">No public dustbins are currently available to report.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

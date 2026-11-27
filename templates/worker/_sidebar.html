@@ -1,0 +1,14 @@
+<aside class="dashboard-sidebar">
+  <div class="small text-uppercase text-muted fw-bold px-2 mb-2">Worker Menu</div>
+  <nav class="nav flex-column">
+    <a class="nav-link {% if request.endpoint == 'worker.dashboard' %}active{% endif %}" href="{{ url_for('worker.dashboard') }}">
+      <i class="bi bi-speedometer2"></i>Dashboard
+    </a>
+    <a class="nav-link {% if request.endpoint == 'worker.tasks_list' %}active{% endif %}" href="{{ url_for('worker.tasks_list') }}">
+      <i class="bi bi-list-task"></i>Assigned Tasks
+    </a>
+    <a class="nav-link {% if request.endpoint == 'auth.profile' %}active{% endif %}" href="{{ url_for('auth.profile') }}">
+      <i class="bi bi-person-circle"></i>Profile
+    </a>
+  </nav>
+</aside>

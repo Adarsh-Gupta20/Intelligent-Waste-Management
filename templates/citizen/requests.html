@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}My Collection Requests | Intelligent Waste Management System{% endblock %}
+
+{% block content %}
+<div class="dashboard-shell">
+  {% include "citizen/_sidebar.html" %}
+
+  <div class="dashboard-content">
+    <div class="eco-card p-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+          <h4 class="fw-bold text-eco mb-0"><i class="bi bi-clock-history me-2"></i>Collection Request History</h4>
+          <small class="text-muted">Track live collection status or cancel pending requests.</small>
+        </div>
+        <form method="GET" class="d-flex gap-2">
+          <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+            <option value="">All Statuses</option>
+            {% for st in statuses %}
+              <option value="{{ st }}" {% if status_filter == st %}selected{% endif %}>{{ st }}</option>
+            {% endfor %}
+          </select>
+        </form>
+      </div>
+
+      {% if requests_data %}
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Type</th>
+                <th>Details</th>
+                <th>Waste Type</th>
+                <th>Preferred Date</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Worker</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for req in requests_data %}
+                <tr>
+                  <td class="fw-semibold">#{{ req.id }}</td>
+                  <td><span class="badge bg-light text-dark border">{{ req.request_type_label }}</span></td>
+                  <td>
+                    <div class="fw-semibold">{{ req.area }}</div>
+                    <small class="text-muted">{{ req.address }}</small>
+                  </td>
+                  <td>{{ req.waste_type }}</td>
+                  <td>{{ req.preferred_date.strftime('%Y-%m-%d') if req.preferred_date else '-' }}</td>
+                  <td><span class="badge bg-{{ get_priority_badge(req.priority) }}">{{ req.priority }}</span></td>
+                  <td><span class="badge bg-{{ get_status_badge(req.status) }}">{{ req.status }}</span></td>
+                  <td>{{ req.task.worker.full_name if req.task and req.task.worker else 'Unassigned' }}</td>
+                  <td>
+                    {% if req.can_cancel() %}
+                      <form method="POST" action="{{ url_for('citizen.cancel_request', request_id=req.id) }}" data-confirm="Cancel collection request #{{ req.id }}?">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
+                      </form>
+                    {% else %}
+                      <span class="text-muted small">—</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+          No matching requests found.
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

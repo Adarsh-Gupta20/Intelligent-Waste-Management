@@ -1,0 +1,125 @@
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="eco-card p-3 h-100">
+      <h6 class="fw-bold mb-3">Waste Collection Requests by Status</h6>
+      {% if analytics.has_requests %}
+        <div class="chart-wrapper">
+          <canvas id="requestsByStatusChart" data-chart-config='{{ {
+            "type": "doughnut",
+            "data": {
+              "labels": analytics.status_counts.keys()|list,
+              "datasets": [{
+                "data": analytics.status_counts.values()|list,
+                "backgroundColor": ["#6b7280", "#0d6efd", "#f59e0b", "#16a34a", "#1f2937"]
+              }]
+            },
+            "options": {"responsive": true, "maintainAspectRatio": false}
+          }|tojson }}'></canvas>
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <i class="bi bi-pie-chart fs-2 d-block mb-2"></i>
+          No collection requests recorded yet.
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="eco-card p-3 h-100">
+      <h6 class="fw-bold mb-3">Waste Distribution by Category</h6>
+      {% if analytics.has_requests %}
+        <div class="chart-wrapper">
+          <canvas id="wasteByCategoryChart" data-chart-config='{{ {
+            "type": "bar",
+            "data": {
+              "labels": analytics.category_counts.keys()|list,
+              "datasets": [{
+                "label": "Requests",
+                "data": analytics.category_counts.values()|list,
+                "backgroundColor": "#16A34A",
+                "borderRadius": 6
+              }]
+            },
+            "options": {
+              "responsive": true,
+              "maintainAspectRatio": false,
+              "scales": {"y": {"beginAtZero": true, "ticks": {"precision": 0}}}
+            }
+          }|tojson }}'></canvas>
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <i class="bi bi-bar-chart fs-2 d-block mb-2"></i>
+          No waste category data available yet.
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="eco-card p-3 h-100">
+      <h6 class="fw-bold mb-3">Monthly Completed Collections</h6>
+      {% if analytics.has_completed %}
+        <div class="chart-wrapper">
+          <canvas id="monthlyCompletedChart" data-chart-config='{{ {
+            "type": "line",
+            "data": {
+              "labels": analytics.monthly_labels,
+              "datasets": [{
+                "label": "Completed Collections",
+                "data": analytics.monthly_values,
+                "borderColor": "#166534",
+                "backgroundColor": "rgba(22, 163, 74, 0.15)",
+                "fill": true,
+                "tension": 0.25
+              }]
+            },
+            "options": {
+              "responsive": true,
+              "maintainAspectRatio": false,
+              "scales": {"y": {"beginAtZero": true, "ticks": {"precision": 0}}}
+            }
+          }|tojson }}'></canvas>
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <i class="bi bi-graph-up fs-2 d-block mb-2"></i>
+          No completed collections recorded yet.
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="eco-card p-3 h-100">
+      <h6 class="fw-bold mb-3">Dustbins by Priority Level</h6>
+      {% if analytics.has_dustbins %}
+        <div class="chart-wrapper">
+          <canvas id="dustbinsByPriorityChart" data-chart-config='{{ {
+            "type": "bar",
+            "data": {
+              "labels": analytics.dustbin_priority_counts.keys()|list,
+              "datasets": [{
+                "label": "Dustbins",
+                "data": analytics.dustbin_priority_counts.values()|list,
+                "backgroundColor": ["#16a34a", "#0dcaf0", "#f59e0b", "#dc2626"],
+                "borderRadius": 6
+              }]
+            },
+            "options": {
+              "responsive": true,
+              "maintainAspectRatio": false,
+              "scales": {"y": {"beginAtZero": true, "ticks": {"precision": 0}}}
+            }
+          }|tojson }}'></canvas>
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <i class="bi bi-trash3 fs-2 d-block mb-2"></i>
+          No dustbins registered yet.
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>

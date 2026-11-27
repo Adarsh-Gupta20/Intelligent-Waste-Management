@@ -1,0 +1,20 @@
+<aside class="dashboard-sidebar">
+  <div class="small text-uppercase text-muted fw-bold px-2 mb-2">Citizen Menu</div>
+  <nav class="nav flex-column">
+    <a class="nav-link {% if request.endpoint == 'citizen.dashboard' %}active{% endif %}" href="{{ url_for('citizen.dashboard') }}">
+      <i class="bi bi-grid"></i>Dashboard
+    </a>
+    <a class="nav-link {% if request.endpoint == 'citizen.new_request' %}active{% endif %}" href="{{ url_for('citizen.new_request') }}">
+      <i class="bi bi-plus-circle"></i>New Pickup Request
+    </a>
+    <a class="nav-link {% if request.endpoint == 'citizen.report_dustbin' %}active{% endif %}" href="{{ url_for('citizen.report_dustbin') }}">
+      <i class="bi bi-exclamation-triangle"></i>Report Overflow Bin
+    </a>
+    <a class="nav-link {% if request.endpoint == 'citizen.requests_list' %}active{% endif %}" href="{{ url_for('citizen.requests_list') }}">
+      <i class="bi bi-clock-history"></i>My Requests
+    </a>
+    <a class="nav-link {% if request.endpoint == 'auth.profile' %}active{% endif %}" href="{{ url_for('auth.profile') }}">
+      <i class="bi bi-person-circle"></i>Profile
+    </a>
+  </nav>
+</aside>

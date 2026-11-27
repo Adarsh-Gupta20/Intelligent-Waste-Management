@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+{% block title %}Manage Dustbins | Intelligent Waste Management System{% endblock %}
+
+{% block content %}
+<div class="dashboard-shell">
+  {% include "admin/_sidebar.html" %}
+
+  <div class="dashboard-content">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+      <div>
+        <h3 class="fw-bold mb-1">Manage Smart Dustbins</h3>
+        <p class="text-muted mb-0">Simulate dustbin fill levels (0–100%). Priorities recalculate automatically and sort highest first.</p>
+      </div>
+    </div>
+
+    <div class="eco-card p-4 mb-4">
+      <h6 class="fw-bold text-eco mb-3"><i class="bi bi-plus-circle me-2"></i>Register New Dustbin</h6>
+      <form method="POST" novalidate>
+        {{ form.hidden_tag() }}
+        <div class="row g-3 align-items-end">
+          <div class="col-md-2">
+            {{ form.bin_code.label(class="form-label small fw-semibold") }}
+            {{ form.bin_code(class="form-control" + (" is-invalid" if form.bin_code.errors else ""), placeholder="BIN-111") }}
+            {% for error in form.bin_code.errors %}
+              <div class="invalid-feedback">{{ error }}</div>
+            {% endfor %}
+          </div>
+          <div class="col-md-3">
+            {{ form.location.label(class="form-label small fw-semibold") }}
+            {{ form.location(class="form-control" + (" is-invalid" if form.location.errors else ""), placeholder="Near Central Gate") }}
+            {% for error in form.location.errors %}
+              <div class="invalid-feedback">{{ error }}</div>
+            {% endfor %}
+          </div>
+          <div class="col-md-2">
+            {{ form.area.label(class="form-label small fw-semibold") }}
+            {{ form.area(class="form-control" + (" is-invalid" if form.area.errors else ""), placeholder="Sector 4") }}
+            {% for error in form.area.errors %}
+              <div class="invalid-feedback">{{ error }}</div>
+            {% endfor %}
+          </div>
+          <div class="col-md-3">
+            {{ form.waste_type.label(class="form-label small fw-semibold") }}
+            {{ form.waste_type(class="form-select") }}
+          </div>
+          <div class="col-md-2">
+            {{ form.fill_level.label(class="form-label small fw-semibold") }}
+            {{ form.fill_level(class="form-control" + (" is-invalid" if form.fill_level.errors else ""), type="number", min=0, max=100) }}
+            {% for error in form.fill_level.errors %}
+              <div class="invalid-feedback">{{ error }}</div>
+            {% endfor %}
+          </div>
+          <div class="col-12">
+            {{ form.submit(class="btn btn-eco fw-semibold") }}
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="eco-card p-3">
+      <h6 class="fw-bold mb-3">Registered Dustbins ({{ dustbins|length }})</h6>
+      {% if dustbins %}
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Location &amp; Area</th>
+                <th>Waste Type</th>
+                <th>Simulated Fill Level</th>
+                <th>Priority</th>
+                <th>Last Collected</th>
+                <th>Task Action</th>
+                <th>Manage</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for bin in dustbins %}
+                <tr>
+                  <td class="fw-bold">{{ bin.bin_code }}</td>
+                  <td>
+                    <div>{{ bin.location }}</div>
+                    <small class="text-muted">{{ bin.area }}</small>
+                  </td>
+                  <td>{{ bin.waste_type }}</td>
+                  <td style="min-width: 190px;">
+                    <div class="progress fill-progress mb-1">
+                      <div class="progress-bar bg-{{ 'danger' if bin.fill_level >= 95 else ('warning' if bin.fill_level >= 80 else ('info' if bin.fill_level >= 50 else 'success')) }}" style="width: {{ bin.fill_level }}%"></div>
+                    </div>
+                    <form method="POST" action="{{ url_for('admin.update_fill_level', dustbin_id=bin.id) }}" class="d-flex gap-1 align-items-center">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <input type="number" name="fill_level" value="{{ bin.fill_level }}" min="0" max="100" class="form-control form-control-sm" style="width: 75px;" required>
+                      <button type="submit" class="btn btn-sm btn-outline-primary">Update %</button>
+                    </form>
+                  </td>
+                  <td><span class="badge bg-{{ get_priority_badge(bin.priority) }}">{{ bin.priority }}</span></td>
+                  <td>
+                    <small class="text-muted">
+                      {{ bin.last_collected_at.strftime('%Y-%m-%d %H:%M') if bin.last_collected_at else 'Never' }}
+                    </small>
+                  </td>
+                  <td>
+                    {% set active_req = bin.active_request() %}
+                    {% if active_req %}
+                      <span class="badge bg-{{ get_status_badge(active_req.status) }}">
+                        #{{ active_req.id }} {{ active_req.status }}
+                      </span>
+                    {% else %}
+                      <form method="POST" action="{{ url_for('admin.create_dustbin_task', dustbin_id=bin.id) }}" class="d-flex gap-1">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <select name="worker_id" class="form-select form-select-sm" style="min-width: 120px;">
+                          <option value="">Queue Only</option>
+                          {% for w in active_workers %}
+                            <option value="{{ w.id }}">{{ w.full_name }}</option>
+                          {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn-sm btn-eco">Create Task</button>
+                      </form>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <div class="d-flex gap-1">
+                      <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#editBinModal{{ bin.id }}" title="Edit Dustbin">
+                        <i class="bi bi-pencil"></i>
+                      </button>
+                      <form method="POST" action="{{ url_for('admin.delete_dustbin', dustbin_id=bin.id) }}" data-confirm="Delete dustbin {{ bin.bin_code }}?">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-sm btn-outline-danger" {% if not bin.can_delete() %}disabled title="Referenced by collection requests"{% endif %}>
+                          <i class="bi bi-trash"></i>
+                        </button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Edit Dustbin Modal -->
+                <div class="modal fade" id="editBinModal{{ bin.id }}" tabindex="-1" aria-hidden="true">
+                  <div class="modal-dialog">
+                    <div class="modal-content">
+                      <form method="POST" action="{{ url_for('admin.edit_dustbin', dustbin_id=bin.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <div class="modal-header">
+                          <h5 class="modal-title">Edit Dustbin {{ bin.bin_code }}</h5>
+                          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                          <div class="mb-2">
+                            <label class="form-label">Bin Code</label>
+                            <input type="text" name="bin_code" value="{{ bin.bin_code }}" class="form-control" required>
+                          </div>
+                          <div class="mb-2">
+                            <label class="form-label">Location</label>
+                            <input type="text" name="location" value="{{ bin.location }}" class="form-control" required>
+                          </div>
+                          <div class="mb-2">
+                            <label class="form-label">Area</label>
+                            <input type="text" name="area" value="{{ bin.area }}" class="form-control" required>
+                          </div>
+                          <div class="mb-2">
+                            <label class="form-label">Waste Type</label>
+                            <select name="waste_type" class="form-select">
+                              {% for cat in waste_categories %}
+                                <option value="{{ cat }}" {% if bin.waste_type == cat %}selected{% endif %}>{{ cat }}</option>
+                              {% endfor %}
+                            </select>
+                          </div>
+                          <div class="mb-2">
+                            <label class="form-label">Simulated Fill Level (%)</label>
+                            <input type="number" name="fill_level" value="{{ bin.fill_level }}" min="0" max="100" class="form-control" required>
+                          </div>
+                        </div>
+                        <div class="modal-footer">
+                          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                          <button type="submit" class="btn btn-eco">Save Changes</button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state">No dustbins registered yet. Add your first smart dustbin above.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

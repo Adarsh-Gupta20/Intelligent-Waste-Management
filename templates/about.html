@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}About | Intelligent Waste Management System{% endblock %}
+
+{% block content %}
+<div class="eco-card p-4 mb-4">
+  <h2 class="fw-bold text-eco mb-3"><i class="bi bi-info-circle me-2"></i>About the Project</h2>
+  <p class="lead">
+    The <strong>Intelligent Waste Management and Smart Collection System</strong> is a centralized web platform built to modernize municipal waste pickup scheduling, dustbin monitoring, and field task execution.
+  </p>
+  <div class="alert alert-info mb-0">
+    <i class="bi bi-lightbulb me-2"></i>
+    <strong>System Transparency Note:</strong> This system uses a <strong>deterministic, rule-based prioritization algorithm</strong> driven by <strong>simulated dustbin fill levels</strong> entered and updated by the administrator. It does not rely on trained AI/ML models or live physical IoT sensor hardware.
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="eco-card p-4 h-100">
+      <h5 class="fw-bold mb-3"><i class="bi bi-arrow-repeat me-2 text-eco"></i>Collection Lifecycle Workflow</h5>
+      <ol class="mb-0">
+        <li class="mb-2"><strong>Pending:</strong> Citizen submits a pickup request or overflow report, or Admin creates a dustbin collection task.</li>
+        <li class="mb-2"><strong>Assigned:</strong> Administrator reviews the prioritized queue and assigns an active collection worker.</li>
+        <li class="mb-2"><strong>In Progress:</strong> Assigned worker starts the collection task from their dashboard.</li>
+        <li><strong>Completed:</strong> Worker marks collection complete with remarks; linked dustbin fill level automatically resets to <strong>0%</strong>.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="eco-card p-4 h-100">
+      <h5 class="fw-bold mb-3"><i class="bi bi-layers me-2 text-eco"></i>Technology Stack</h5>
+      <ul class="list-unstyled mb-0">
+        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i><strong>Backend:</strong> Python 3, Flask, Flask-SQLAlchemy, Flask-Login, Flask-WTF, Werkzeug</li>
+        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i><strong>Frontend:</strong> HTML5, CSS3, JavaScript, Bootstrap 5, Bootstrap Icons, Jinja2</li>
+        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i><strong>Analytics:</strong> Chart.js with real-time SQLite database aggregations</li>
+        <li><i class="bi bi-check-circle-fill text-success me-2"></i><strong>Database:</strong> SQLite with normalized relational schema</li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+<aside class="dashboard-sidebar">
+  <div class="small text-uppercase text-muted fw-bold px-2 mb-2">Admin Menu</div>
+  <nav class="nav flex-column">
+    <a class="nav-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}" href="{{ url_for('admin.dashboard') }}">
+      <i class="bi bi-speedometer2"></i>Dashboard
+    </a>
+    <a class="nav-link {% if request.endpoint == 'admin.manage_dustbins' %}active{% endif %}" href="{{ url_for('admin.manage_dustbins') }}">
+      <i class="bi bi-trash3"></i>Manage Dustbins
+    </a>
+    <a class="nav-link {% if request.endpoint == 'admin.manage_requests' %}active{% endif %}" href="{{ url_for('admin.manage_requests') }}">
+      <i class="bi bi-list-check"></i>Collection Requests
+    </a>
+    <a class="nav-link {% if request.endpoint == 'admin.manage_users' %}active{% endif %}" href="{{ url_for('admin.manage_users') }}">
+      <i class="bi bi-people"></i>Manage Users
+    </a>
+    <a class="nav-link {% if request.endpoint == 'admin.reports' %}active{% endif %}" href="{{ url_for('admin.reports') }}">
+      <i class="bi bi-bar-chart-line"></i>Reports &amp; Analytics
+    </a>
+    <a class="nav-link {% if request.endpoint == 'auth.profile' %}active{% endif %}" href="{{ url_for('auth.profile') }}">
+      <i class="bi bi-person-circle"></i>Profile
+    </a>
+  </nav>
+</aside>

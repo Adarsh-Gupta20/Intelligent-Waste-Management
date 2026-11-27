@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Collection Requests | Intelligent Waste Management System{% endblock %}
+
+{% block content %}
+<div class="dashboard-shell">
+  {% include "admin/_sidebar.html" %}
+
+  <div class="dashboard-content">
+    <div class="mb-4">
+      <h3 class="fw-bold mb-1">Collection Requests Queue</h3>
+      <p class="text-muted mb-0">Filter requests by status, area, date, or priority and assign tasks to available workers.</p>
+    </div>
+
+    <div class="eco-card p-3 mb-4">
+      <form method="GET" class="row g-2 align-items-end">
+        <div class="col-md-2">
+          <label class="form-label small fw-semibold">Status</label>
+          <select name="status" class="form-select form-select-sm">
+            <option value="">All</option>
+            {% for st in statuses %}
+              <option value="{{ st }}" {% if filters.status == st %}selected{% endif %}>{{ st }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-semibold">Priority</label>
+          <select name="priority" class="form-select form-select-sm">
+            <option value="">All</option>
+            {% for pr in priorities %}
+              <option value="{{ pr }}" {% if filters.priority == pr %}selected{% endif %}>{{ pr }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold">Area</label>
+          <input type="text" name="area" value="{{ filters.area }}" list="areaList" class="form-control form-control-sm" placeholder="Filter by area">
+          <datalist id="areaList">
+            {% for a in areas %}
+              <option value="{{ a }}">
+            {% endfor %}
+          </datalist>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-semibold">Date</label>
+          <input type="date" name="date" value="{{ filters.date }}" class="form-control form-control-sm">
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+          <button type="submit" class="btn btn-sm btn-eco flex-grow-1">Apply Filters</button>
+          <a href="{{ url_for('admin.manage_requests') }}" class="btn btn-sm btn-outline-secondary">Reset</a>
+        </div>
+      </form>
+    </div>
+
+    <div class="eco-card p-3">
+      {% if requests_data %}
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Type</th>
+                <th>Requester / Bin</th>
+                <th>Location</th>
+                <th>Waste</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Action / Worker</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for req in requests_data %}
+                <tr>
+                  <td class="fw-semibold">#{{ req.id }}</td>
+                  <td><span class="badge bg-light text-dark border">{{ req.request_type_label }}</span></td>
+                  <td>
+                    {% if req.dustbin %}
+                      <div class="fw-semibold">{{ req.dustbin.bin_code }}</div>
+                    {% endif %}
+                    <small class="text-muted">{{ req.citizen.full_name if req.citizen else (req.requester_name or 'System') }}</small>
+                  </td>
+                  <td>
+                    <div class="fw-semibold">{{ req.area }}</div>
+                    <small class="text-muted">{{ req.address }}</small>
+                  </td>
+                  <td>{{ req.waste_type }}</td>
+                  <td><span class="badge bg-{{ get_priority_badge(req.priority) }}">{{ req.priority }}</span></td>
+                  <td><span class="badge bg-{{ get_status_badge(req.status) }}">{{ req.status }}</span></td>
+                  <td>
+                    {% if req.status == 'Pending' %}
+                      <div class="d-flex flex-column gap-1">
+                        {% if active_workers %}
+                          <form method="POST" action="{{ url_for('admin.assign_request', request_id=req.id) }}" class="d-flex gap-1">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <select name="worker_id" class="form-select form-select-sm" required>
+                              <option value="">Assign worker...</option>
+                              {% for w in active_workers %}
+                                <option value="{{ w.id }}">{{ w.full_name }}</option>
+                              {% endfor %}
+                            </select>
+                            <button type="submit" class="btn btn-sm btn-eco">Assign</button>
+                          </form>
+                        {% endif %}
+                        <form method="POST" action="{{ url_for('admin.cancel_request', request_id=req.id) }}" data-confirm="Cancel pending request #{{ req.id }}?">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                          <button type="submit" class="btn btn-sm btn-outline-danger w-100">Cancel Request</button>
+                        </form>
+                      </div>
+                    {% else %}
+                      <div class="small fw-semibold">{{ req.task.worker.full_name if req.task and req.task.worker else '—' }}</div>
+                      {% if req.task and req.task.remarks %}
+                        <small class="text-muted d-block">{{ req.task.remarks }}</small>
+                      {% endif %}
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state">No collection requests match the selected criteria.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

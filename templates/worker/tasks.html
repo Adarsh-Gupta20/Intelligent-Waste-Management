@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Assigned Tasks | Intelligent Waste Management System{% endblock %}
+
+{% block content %}
+<div class="dashboard-shell">
+  {% include "worker/_sidebar.html" %}
+
+  <div class="dashboard-content">
+    <div class="mb-4">
+      <h3 class="fw-bold mb-1">My Collection Tasks</h3>
+      <p class="text-muted mb-0">Active tasks ordered by priority (Critical &rarr; High &rarr; Medium &rarr; Normal) and previously completed history.</p>
+    </div>
+
+    <div class="eco-card p-3 mb-4">
+      <h6 class="fw-bold text-eco mb-3">Active Tasks ({{ active_tasks|length }})</h6>
+      {% if active_tasks %}
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Task ID</th>
+                <th>Location &amp; Address</th>
+                <th>Waste Type</th>
+                <th>Date</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for task in active_tasks %}
+                <tr>
+                  <td class="fw-semibold">
+                    #{{ task.id }}
+                    {% if task.request.dustbin %}
+                      <div class="small text-muted">Bin: {{ task.request.dustbin.bin_code }}</div>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <div class="fw-semibold">{{ task.request.area }}</div>
+                    <small class="text-muted">{{ task.request.address }}</small>
+                    {% if task.request.description %}
+                      <div class="small text-secondary mt-1">{{ task.request.description }}</div>
+                    {% endif %}
+                  </td>
+                  <td>{{ task.request.waste_type }}</td>
+                  <td>{{ task.request.preferred_date.strftime('%Y-%m-%d') if task.request.preferred_date else task.assigned_at.strftime('%Y-%m-%d') }}</td>
+                  <td><span class="badge bg-{{ get_priority_badge(task.request.priority) }}">{{ task.request.priority }}</span></td>
+                  <td><span class="badge bg-{{ get_status_badge(task.request.status) }}">{{ task.request.status }}</span></td>
+                  <td>
+                    {% if task.request.status == 'Assigned' %}
+                      <form method="POST" action="{{ url_for('worker.start_task', task_id=task.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-sm btn-primary">Start Task</button>
+                      </form>
+                    {% elif task.request.status == 'In Progress' %}
+                      <form method="POST" action="{{ url_for('worker.complete_task', task_id=task.id) }}" class="d-flex flex-column gap-1">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="text" name="remarks" class="form-control form-control-sm" placeholder="Optional collection remarks">
+                        <button type="submit" class="btn btn-sm btn-success">Mark Completed</button>
+                      </form>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state">You have no active assigned tasks.</div>
+      {% endif %}
+    </div>
+
+    <div class="eco-card p-3">
+      <h6 class="fw-bold mb-3">Completed Tasks History ({{ completed_tasks|length }})</h6>
+      {% if completed_tasks %}
+        <div class="table-responsive">
+          <table class="table table-sm table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Task ID</th>
+                <th>Area &amp; Address</th>
+                <th>Waste Type</th>
+                <th>Priority</th>
+                <th>Started</th>
+                <th>Completed</th>
+                <th>Remarks</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for task in completed_tasks %}
+                <tr>
+                  <td>#{{ task.id }}</td>
+                  <td>
+                    <div class="fw-semibold">{{ task.request.area }}</div>
+                    <small class="text-muted">{{ task.request.address }}</small>
+                  </td>
+                  <td>{{ task.request.waste_type }}</td>
+                  <td><span class="badge bg-{{ get_priority_badge(task.request.priority) }}">{{ task.request.priority }}</span></td>
+                  <td>{{ task.started_at.strftime('%Y-%m-%d %H:%M') if task.started_at else '-' }}</td>
+                  <td>{{ task.completed_at.strftime('%Y-%m-%d %H:%M') if task.completed_at else '-' }}</td>
+                  <td>{{ task.remarks or '—' }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state">No completed tasks yet.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

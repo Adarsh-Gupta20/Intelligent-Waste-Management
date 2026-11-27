@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}Citizen Dashboard | Intelligent Waste Management System{% endblock %}
+
+{% block content %}
+<div class="dashboard-shell">
+  {% include "citizen/_sidebar.html" %}
+
+  <div class="dashboard-content">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+      <div>
+        <h3 class="fw-bold mb-1">Welcome, {{ current_user.full_name }}</h3>
+        <p class="text-muted mb-0">Manage your household pickups and track public dustbin reports.</p>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('citizen.new_request') }}" class="btn btn-eco">
+          <i class="bi bi-plus-circle me-1"></i>New Pickup Request
+        </a>
+        <a href="{{ url_for('citizen.report_dustbin') }}" class="btn btn-outline-danger">
+          <i class="bi bi-exclamation-triangle me-1"></i>Report Overflow
+        </a>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-xl-3">
+        <div class="stat-card">
+          <div class="stat-label">Total Requests</div>
+          <div class="stat-value text-eco">{{ stats.total }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-xl-3">
+        <div class="stat-card stat-warning">
+          <div class="stat-label">Pending</div>
+          <div class="stat-value text-warning">{{ stats.pending }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-xl-3">
+        <div class="stat-card stat-info">
+          <div class="stat-label">Assigned / Active</div>
+          <div class="stat-value text-primary">{{ stats.active }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-xl-3">
+        <div class="stat-card">
+          <div class="stat-label">Completed</div>
+          <div class="stat-value text-success">{{ stats.completed }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+      <div class="col-lg-6">
+        <div class="eco-card p-3 h-100">
+          <h6 class="fw-bold mb-3">My Requests by Status</h6>
+          {% if stats.total > 0 %}
+            <div class="chart-wrapper">
+              <canvas id="citizenStatusChart" data-chart-config='{{ {
+                "type": "doughnut",
+                "data": {
+                  "labels": status_chart.keys()|list,
+                  "datasets": [{
+                    "data": status_chart.values()|list,
+                    "backgroundColor": ["#6b7280", "#0d6efd", "#f59e0b", "#16a34a", "#1f2937"]
+                  }]
+                },
+                "options": {"responsive": true, "maintainAspectRatio": false}
+              }|tojson }}'></canvas>
+            </div>
+          {% else %}
+            <div class="empty-state">
+              <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+              No requests submitted yet. Submit your first waste pickup request!
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="eco-card p-3 h-100">
+          <h6 class="fw-bold mb-3">Public Dustbin Status Snapshot</h6>
+          {% if public_dustbins %}
+            <div class="table-responsive">
+              <table class="table table-sm align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>Bin</th>
+                    <th>Area</th>
+                    <th>Fill</th>
+                    <th>Priority</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for bin in public_dustbins %}
+                    <tr>
+                      <td class="fw-semibold">{{ bin.bin_code }}</td>
+                      <td>{{ bin.area }}</td>
+                      <td style="min-width: 110px;">
+                        <div class="d-flex align-items-center gap-2">
+                          <div class="progress fill-progress flex-grow-1">
+                            <div class="progress-bar bg-{{ 'danger' if bin.fill_level >= 95 else ('warning' if bin.fill_level >= 80 else ('info' if bin.fill_level >= 50 else 'success')) }}" style="width: {{ bin.fill_level }}%"></div>
+                          </div>
+                          <small>{{ bin.fill_level }}%</small>
+                        </div>
+                      </td>
+                      <td><span class="badge bg-{{ get_priority_badge(bin.priority) }}">{{ bin.priority }}</span></td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="empty-state">No public dustbins registered yet.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="eco-card p-3">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0">Recent Collection Requests</h6>
+        <a href="{{ url_for('citizen.requests_list') }}" class="btn btn-sm btn-outline-success">View All</a>
+      </div>
+      {% if recent_requests %}
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Type</th>
+                <th>Waste</th>
+                <th>Area</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Created</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for req in recent_requests %}
+                <tr>
+                  <td>#{{ req.id }}</td>
+                  <td><span class="badge bg-light text-dark border">{{ req.request_type_label }}</span></td>
+                  <td>{{ req.waste_type }}</td>
+                  <td>{{ req.area }}</td>
+                  <td><span class="badge bg-{{ get_priority_badge(req.priority) }}">{{ req.priority }}</span></td>
+                  <td><span class="badge bg-{{ get_status_badge(req.status) }}">{{ req.status }}</span></td>
+                  <td>{{ req.created_at.strftime('%Y-%m-%d') }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state">You have not created any collection requests yet.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
