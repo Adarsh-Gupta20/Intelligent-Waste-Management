@@ -149,6 +149,10 @@ python app.py
 > ```powershell
 > .\venv\Scripts\python.exe seed.py
 > .\venv\Scripts\python.exe app.py
+>
+> 
+> .\venv\Scripts\python.exe seed.py
+>  .\venv\Scripts\python.exe app.py
 > ```
 
 Once running, open your browser and navigate to:
